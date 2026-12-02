@@ -1,4 +1,5 @@
 ---
+import When from '../../components/When.astro';
 import Base from '../../layouts/Base.astro';
 import StoryLabel from '../../components/StoryLabel.astro';
 import Picture from '../../components/Picture.astro';
@@ -49,21 +50,21 @@ const section = { News: 'news', Feature: 'features', Interview: 'interviews', An
     <meta property="article:section" content={d.league} />
   </Fragment>
   <div class="article-main" data-reading>
-    <article class="article">
+    <article class="article" data-pagefind-body>
       <header class="art-hero">
-        <Picture class="art-hero-img" src={d.image} alt={d.imageAlt} note="Lead photo" ratio="auto" sizes="(max-width: 1100px) 100vw, 1040px" eager />
+        <Picture class="art-hero-img" focus={d.imageFocus} src={d.image} alt={d.imageAlt} note="Lead photo" ratio="auto" sizes="(max-width: 1100px) 100vw, 1040px" eager />
         <span class="art-hero-fade" aria-hidden="true"></span>
-        {d.imageCredit && <p class="art-hero-credit">Photo: {d.imageCredit}</p>}
+        {d.imageCredit && <p class="art-hero-credit" data-pagefind-ignore>Photo: {d.imageCredit}</p>}
         <div class="art-hero-text">
-          <div class="crumbs">
+          <div class="crumbs" data-pagefind-ignore>
             <a href={url(hub ? `/${hub.slug}/` : '/')}>{d.league}</a><span aria-hidden="true">/</span><a href={url(`/${section}/`)}>{d.kind}</a>
           </div>
-          <h1>{d.title}</h1>
+          <h1 class={d.title.length > 70 ? 'long' : undefined}>{d.title}</h1>
           <p class="standfirst">{d.standfirst}</p>
-          <div class="article-bar">
+          <div class="article-bar" data-pagefind-ignore>
             <div class="who">
               <b>By {authorUrl ? <a href={authorUrl} rel="author">{authorName}</a> : authorName}</b>
-              <span class="when"><time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>{d.readTime ? ` · ${d.readTime} min read` : ''}</span>
+              <span class="when"><When date={d.date} long />{d.readTime ? ` · ${d.readTime} min read` : ''}</span>
               {d.updated && <span class="when">Updated <time datetime={d.updated.toISOString()}>{fmtDate(d.updated)}</time></span>}
             </div>
             {d.tags.length > 0 && (
@@ -72,7 +73,7 @@ const section = { News: 'news', Feature: 'features', Interview: 'interviews', An
               </nav>
             )}
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-              <StoryLabel label={d.label} />
+              <StoryLabel label={d.label} kind={d.kind} link />
               <button class="lamp" type="button" data-lamp aria-pressed="false">
                 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle class="glow" cx="12" cy="9" r="9" /><path class="bulb" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" stroke-width="1.6" stroke-linejoin="round" /></svg>
                 <span class="on-label">Reading light</span><span class="off-label">Light off</span>
