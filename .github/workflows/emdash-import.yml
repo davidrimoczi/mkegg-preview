@@ -9,13 +9,17 @@ on:
       target:
         description: Which site
         type: choice
-        options: [preprod, cms]
+        options:
+          - preprod
+          - cms
         default: preprod
       which:
         description: Which articles
         type: choice
-        options: [real only (skip [Sample] drafts), all]
-        default: real only (skip [Sample] drafts)
+        options:
+          - all
+          - real only
+        default: all
       publish:
         description: Publish them (off = import as drafts)
         type: boolean
