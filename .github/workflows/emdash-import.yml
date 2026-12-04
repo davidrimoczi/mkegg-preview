@@ -1,0 +1,51 @@
+# Copies articles and photos from this repo into an EmDash site (preprod or cms.mkegg.com).
+# Run it from the Actions tab: "Import articles into EmDash" → Run workflow.
+# Tokens live only in repo secrets: EMDASH_TOKEN_PREPROD and EMDASH_TOKEN_CMS.
+name: Import articles into EmDash
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which site
+        type: choice
+        options: [preprod, cms]
+        default: preprod
+      which:
+        description: Which articles
+        type: choice
+        options: [real only (skip [Sample] drafts), all]
+        default: real only (skip [Sample] drafts)
+      publish:
+        description: Publish them (off = import as drafts)
+        type: boolean
+        default: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: content }
+      - uses: actions/checkout@v4
+        with: { repository: davidrimoczi/mkegg, ref: emdash, path: site }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts
+        working-directory: site
+      - name: Pick articles
+        run: |
+          mkdir -p pick
+          for f in content/src/content/articles/*.md; do
+            if [ "${{ inputs.which }}" = "all" ] || ! grep -q '^title: "\[' "$f"; then cp "$f" pick/; fi
+          done
+          echo "Importing:"; ls pick
+      - name: Convert to EmDash format
+        run: node site/scripts/md-to-emdash.mjs pick content/src/assets/media out ${{ inputs.publish && '--publish' || '' }}
+      - name: Import
+        env:
+          EMDASH_TOKEN: ${{ inputs.target == 'cms' && secrets.EMDASH_TOKEN_CMS || secrets.EMDASH_TOKEN_PREPROD }}
+          URL: ${{ inputs.target == 'cms' && 'https://cms.mkegg.com' || 'https://preprod.mkegg.com' }}
+        run: |
+          if [ -z "$EMDASH_TOKEN" ]; then echo "Missing token secret for ${{ inputs.target }}"; exit 1; fi
+          node site/scripts/import-to-emdash.mjs out "$URL"
